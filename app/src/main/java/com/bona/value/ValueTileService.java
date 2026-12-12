@@ -1,10 +1,10 @@
 package com.bona.value;
 
+import android.app.PendingIntent;
 import android.content.Intent;
-import android.provider.Settings;
+import android.os.Build;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
-import android.widget.Toast;
 
 public class ValueTileService extends TileService {
     @Override public void onStartListening() {
@@ -20,17 +20,25 @@ public class ValueTileService extends TileService {
     @Override public void onClick() {
         super.onClick();
 
-        if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this,
-                    "Enable Display over other apps for BONA Value first",
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
+        Intent launch = new Intent(this, OverlayLauncherActivity.class);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
 
-        // Collapse Quick Settings and launch only a transparent trampoline.
-        // The trampoline starts the overlay service and immediately finishes.
-        Intent intent = new Intent(this, OverlayLauncherActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        startActivityAndCollapse(intent);
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                PendingIntent pending = PendingIntent.getActivity(
+                        this, 7102, launch,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                startActivityAndCollapse(pending);
+            } else {
+                // Legacy Android Quick Settings API.
+                startActivityAndCollapse(launch);
+            }
+        } catch (Exception error) {
+            // Fallback: launch the trampoline without the collapse helper.
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(launch);
+        }
     }
 }
