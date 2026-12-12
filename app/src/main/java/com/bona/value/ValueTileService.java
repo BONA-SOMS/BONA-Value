@@ -20,8 +20,6 @@ public class ValueTileService extends TileService {
     @Override public void onClick() {
         super.onClick();
 
-        // Do not launch MainActivity or any launcher activity.
-        // The Quick Settings tile starts the floating panel directly.
         if (!Settings.canDrawOverlays(this)) {
             Toast.makeText(this,
                     "Enable Display over other apps for BONA Value first",
@@ -29,11 +27,10 @@ public class ValueTileService extends TileService {
             return;
         }
 
-        try {
-            startService(new Intent(this, FloatingPanelService.class));
-        } catch (Exception e) {
-            Toast.makeText(this, "Could not open BONA Volume panel",
-                    Toast.LENGTH_SHORT).show();
-        }
+        // Collapse Quick Settings and launch only a transparent trampoline.
+        // The trampoline starts the overlay service and immediately finishes.
+        Intent intent = new Intent(this, OverlayLauncherActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        startActivityAndCollapse(intent);
     }
 }
