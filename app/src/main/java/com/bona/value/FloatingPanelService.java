@@ -36,52 +36,72 @@ public class FloatingPanelService extends Service {
     }
 
     private void showPanel() {
-        int width = dp(232);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(dp(18), dp(14), dp(18), dp(16));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.rgb(47, 49, 50));
-        bg.setCornerRadius(dp(32));
-        box.setBackground(bg);
+        box.setPadding(dp(22), dp(18), dp(22), dp(22));
+        box.setBackground(rounded(Color.rgb(248, 249, 252), 30));
 
+        // Top bar: title on the left, close button in the top-right corner.
         LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER);
+        header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText("BONA Volume");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(20);
+        title.setText("Sound & volume");
+        title.setTextColor(Color.rgb(25, 28, 34));
+        title.setTextSize(21);
         title.setTypeface(null, 1);
-        header.addView(title);
-        box.addView(header, new LinearLayout.LayoutParams(-1, dp(46)));
-
-        percent = new TextView(this);
-        percent.setTextColor(Color.WHITE);
-        percent.setTextSize(18);
-        percent.setGravity(Gravity.CENTER);
-        box.addView(percent, new LinearLayout.LayoutParams(-1, dp(30)));
-
-        slider = new VolumeSlider(this);
-        box.addView(slider, new LinearLayout.LayoutParams(dp(82), dp(178)));
-
-        TextView media = new TextView(this);
-        media.setText("Media");
-        media.setTextColor(Color.WHITE);
-        media.setTextSize(15);
-        media.setGravity(Gravity.CENTER);
-        box.addView(media, new LinearLayout.LayoutParams(-1, dp(34)));
+        header.addView(title, new LinearLayout.LayoutParams(0, dp(48), 1));
 
         TextView close = new TextView(this);
         close.setText("×");
-        close.setTextColor(Color.rgb(210, 210, 210));
-        close.setTextSize(22);
+        close.setTextColor(Color.rgb(55, 60, 68));
+        close.setTextSize(30);
         close.setGravity(Gravity.CENTER);
-        box.addView(close, new LinearLayout.LayoutParams(-1, dp(28)));
+        close.setBackground(rounded(Color.rgb(232, 235, 241), 24));
+        header.addView(close, new LinearLayout.LayoutParams(dp(42), dp(42)));
         close.setOnClickListener(v -> stopSelf());
+        box.addView(header);
+
+        TextView section = new TextView(this);
+        section.setText("VOLUME");
+        section.setTextColor(Color.rgb(105, 111, 122));
+        section.setTextSize(15);
+        section.setPadding(dp(2), dp(22), 0, dp(12));
+        box.addView(section);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(18), dp(16), dp(20));
+        card.setBackground(rounded(Color.WHITE, 24));
+
+        LinearLayout labelRow = new LinearLayout(this);
+        labelRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView icon = new TextView(this);
+        icon.setText("◖))");
+        icon.setTextColor(Color.rgb(85, 91, 102));
+        icon.setTextSize(19);
+        labelRow.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(36)));
+
+        TextView media = new TextView(this);
+        media.setText("Music, videos & games");
+        media.setTextColor(Color.rgb(35, 39, 46));
+        media.setTextSize(17);
+        labelRow.addView(media, new LinearLayout.LayoutParams(0, dp(36), 1));
+
+        percent = new TextView(this);
+        percent.setTextColor(Color.rgb(85, 91, 102));
+        percent.setTextSize(14);
+        labelRow.addView(percent);
+        card.addView(labelRow);
+
+        slider = new VolumeSlider(this);
+        LinearLayout.LayoutParams sliderParams = new LinearLayout.LayoutParams(-1, dp(54));
+        sliderParams.topMargin = dp(12);
+        card.addView(slider, sliderParams);
+        card.setOnClickListener(v -> updateVolume());
+        box.addView(card);
 
         params = new WindowManager.LayoutParams(
-                width, WindowManager.LayoutParams.WRAP_CONTENT,
+                dp(340), WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
@@ -114,6 +134,13 @@ public class FloatingPanelService extends Service {
         updateVolume();
     }
 
+    private GradientDrawable rounded(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        return d;
+    }
+
     private void updateVolume() {
         int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         int value = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
@@ -125,33 +152,38 @@ public class FloatingPanelService extends Service {
     private class VolumeSlider extends View {
         private final Paint paint = new Paint(3);
         private final RectF track = new RectF();
-        private float downY;
-        VolumeSlider(Context context) { super(context); setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
+        VolumeSlider(Context context) { super(context); }
         @Override protected void onDraw(Canvas c) {
             super.onDraw(c);
-            float w = getWidth(), h = getHeight();
-            float left = w * .25f, right = w * .75f;
-            float top = dp(4), bottom = h - dp(4);
-            track.set(left, top, right, bottom);
-            paint.setColor(Color.rgb(22, 23, 24));
-            c.drawRoundRect(track, dp(40), dp(40), paint);
+            float h = getHeight();
+            float left = dp(2), right = getWidth() - dp(2);
+            float cy = h / 2f, radius = dp(7);
+            track.set(left, cy - radius, right, cy + radius);
+            paint.setColor(Color.rgb(232, 234, 238));
+            c.drawRoundRect(track, radius, radius, paint);
+
             int max = Math.max(1, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
             int current = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
             float fraction = current / (float) max;
-            float fillTop = bottom - (bottom - top) * fraction;
-            paint.setColor(Color.rgb(211, 196, 151));
-            RectF fill = new RectF(left, fillTop, right, bottom);
-            c.drawRoundRect(fill, dp(40), dp(40), paint);
+            float end = left + (right - left) * fraction;
+            track.set(left, cy - radius, Math.max(left, end), cy + radius);
+            paint.setColor(Color.rgb(48, 119, 242));
+            c.drawRoundRect(track, radius, radius, paint);
+
             paint.setColor(Color.WHITE);
-            c.drawCircle(w / 2f, fillTop, dp(7), paint);
+            paint.setStyle(Paint.Style.FILL);
+            c.drawCircle(end, cy, dp(13), paint);
+            paint.setColor(Color.rgb(210, 214, 221));
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(1));
+            c.drawCircle(end, cy, dp(13), paint);
+            paint.setStyle(Paint.Style.FILL);
         }
         @Override public boolean onTouchEvent(MotionEvent e) {
             if (e.getAction() == MotionEvent.ACTION_DOWN || e.getAction() == MotionEvent.ACTION_MOVE) {
-                float top = dp(4), bottom = getHeight() - dp(4);
-                float fraction = 1f - Math.max(0f, Math.min(1f, (e.getY() - top) / (bottom - top)));
+                float fraction = Math.max(0f, Math.min(1f, e.getX() / Math.max(1f, getWidth())));
                 int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                int value = Math.round(fraction * max);
-                audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
+                audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(fraction * max), 0);
                 updateVolume();
                 return true;
             }
