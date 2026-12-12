@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
         volumeValue = card(root, "🔊  VOLUME"); brightnessValue = card(root, "☀  BRIGHTNESS");
         root.addView(title, new LinearLayout.LayoutParams(-1,70)); root.addView(sub, new LinearLayout.LayoutParams(-1,40));
         // Move the cards below the heading while retaining their references.
-        root.removeView(volumeValue.getParent() instanceof android.view.View ? (android.view.View) volumeValue.getParent() : null);
+        
         setContentView(root);
         addCard(root, "🔊  VOLUME", volumeValue); addCard(root, "☀  BRIGHTNESS", brightnessValue);
         updateValues();
