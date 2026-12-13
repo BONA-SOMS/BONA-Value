@@ -93,22 +93,22 @@ public class FloatingPanelService extends Service {
             final int stream = streams[i];
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(0, dp(10), 0, dp(18));
+            row.setPadding(0, dp(3), 0, dp(5));
 
             LinearLayout labelRow = new LinearLayout(this);
             labelRow.setGravity(Gravity.CENTER_VERTICAL);
             TextView icon = new TextView(this);
             icon.setText(icons[i]);
             icon.setTextColor(Color.rgb(90, 95, 104));
-            icon.setTextSize(23);
+            icon.setTextSize(19);
             icon.setGravity(Gravity.CENTER_VERTICAL);
-            labelRow.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(38)));
+            labelRow.addView(icon, new LinearLayout.LayoutParams(dp(34), dp(32)));
 
             TextView name = new TextView(this);
             name.setText(labels[i]);
             name.setTextColor(Color.rgb(28, 31, 37));
-            name.setTextSize(19);
-            labelRow.addView(name, new LinearLayout.LayoutParams(0, dp(38), 1));
+            name.setTextSize(16);
+            labelRow.addView(name, new LinearLayout.LayoutParams(0, dp(32), 1));
             row.addView(labelRow);
 
             SeekBar seek = new SeekBar(this);
@@ -125,23 +125,29 @@ public class FloatingPanelService extends Service {
                 @Override public void onStartTrackingTouch(SeekBar bar) {}
                 @Override public void onStopTrackingTouch(SeekBar bar) {}
             });
-            LinearLayout.LayoutParams seekParams = new LinearLayout.LayoutParams(-1, dp(44));
-            seekParams.topMargin = dp(4);
+            LinearLayout.LayoutParams seekParams = new LinearLayout.LayoutParams(-1, dp(36));
+            seekParams.topMargin = dp(0);
             row.addView(seek, seekParams);
             rows.addView(row);
         }
         scroll.addView(rows);
-        card.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+        int availableScrollHeight = Math.max(dp(170), Math.min(dp(390), (int)(screenHeight * 0.62f) - dp(125)));
+        card.addView(scroll, new LinearLayout.LayoutParams(-1, availableScrollHeight));
 
+        int screenWidth = getResources().getDisplayMetrics().widthPixels;
+        int panelWidth = Math.min(dp(340), screenWidth - dp(24));
+        int panelHeight = Math.min(dp(500), Math.max(dp(300),
+                getResources().getDisplayMetrics().heightPixels - dp(80)));
         params = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                panelWidth,
+                panelHeight,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 android.graphics.PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        params.y = dp(20);
+        params.y = dp(24);
 
         header.setOnTouchListener(new View.OnTouchListener() {
             private int startX, startY;
